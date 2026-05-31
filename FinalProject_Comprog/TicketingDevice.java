@@ -481,12 +481,31 @@ try {
 
     System.out.println(receipt); // NetBeans console print
 
-    JOptionPane.showMessageDialog(this, receipt, "PRINT RECEIPT", JOptionPane.INFORMATION_MESSAGE);
-            
-            // Re-open/Show the BusDashboard 
-            SwingUtilities.invokeLater(() -> {
-                new BusDashboard().setVisible(true);
-            });
+            // Build receipt display values
+            String fromText = btnFrom.getText();
+            String toText   = btnTo.getText();
+
+            // Calculate distance label (simple placeholder based on destination)
+            String distText;
+            if (toText.contains("Castillejos")) distText = "~30 km";
+            else if (toText.contains("Subic"))   distText = "~12 km";
+            else                                  distText = "~5 km";
+
+            // Cash tendered = fare (exact amount — player can extend later)
+            double cashTendered = finalFare;
+
+            // Close TicketingDevice and open ReceiptPrinter
+            final String fFrom  = fromText;
+            final String fTo    = toText;
+            final String fDist  = distText;
+            final double fFare  = finalFare;
+            final double fCash  = cashTendered;
+
+            dispose(); // Close the ticketing window
+
+            SwingUtilities.invokeLater(() ->
+                new ReceiptPrinter(fFrom, fTo, fDist, fFare, fCash)
+            );
 
             resetAll();
         });
@@ -830,4 +849,3 @@ try {
         scrollPane.getVerticalScrollBar().setPreferredSize(new Dimension(scale(15), 0));
     }
 }
-
